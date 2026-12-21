@@ -6,11 +6,13 @@ import os
 SQUARES = []
 TEMPLATES = {}
 SIZE = 0
+# REGION = [995, 266, 2269, 1541] # for Surface Pro with shell on left
 # REGION = [357, 267, 1442, 1442] # for Surface Pro ... bot?
 # REGION = [412, 266, 1448, 1448] # for Surface Pro
-# REGION = [224, 152, 809, 809] # for left monitor (could be 205)
+# REGION = [178, 151, 808, 808] # for left monitor
 # REGION = [2144, 152, 809, 809] # for right monitor NOT WORKING
-REGION = [234, 153, 928, 928]
+# REGION = [234, 153, 928, 928] # Clyde CAEDM Lab
+REGION = [201, 268, 1444, 1440]
 
 BUTTONS = []
 TEMPLATES_BUTTONS = {}
@@ -27,7 +29,7 @@ def get_squares_from_screen():
     screenshot = pgui.screenshot(region=REGION)
     frame = cv2.cvtColor(np.array(screenshot), cv2.COLOR_RGB2GRAY)
     frame[frame > 100] = 255
-    # Optional: Show it
+    # # Optional: Show it
     # cv2.imshow("Screenshot", frame)
     # cv2.waitKey(0)
     # cv2.destroyAllWindows()
@@ -64,7 +66,7 @@ def load_templates(folder, size):
     # cv2.waitKey(0)
     # cv2.destroyAllWindows()
 
-def match_piece(square, templates, threshold=0.3):
+def match_piece(square, templates, threshold=0.2):
     best_score = 0
     best_match = ''
 

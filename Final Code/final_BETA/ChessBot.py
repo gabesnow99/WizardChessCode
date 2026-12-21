@@ -15,7 +15,8 @@ GAME_ACTIVE = True
 PAUSE = False
 PLAY_SELF = False
 CLICKK_DELAY = .01 # seconds
-TICK = .01 # seconds
+TICK = 1 # seconds
+FIRST_MOVE = True
 
 def ask_color():
     global BOT_COLOR
@@ -83,60 +84,66 @@ def check_for_opponent_move():
         sg.board.turn = not sg.board.turn
         print(sg.board, f'\n{"Black" if sg.board.turn else "White"} just moved.\n')
     
-def check_for_bot_move(): # BUG Stock needs some help using the black pieces
+def check_for_bot_move():
     global BOT_COLOR
 
     # if it's not the BOT's turn
     if BOT_COLOR == 'WHITE' and not sg.board.turn:
-        return
+        return False
     elif BOT_COLOR == 'BLACK' and sg.board.turn:
-        return
-    
+        return False
+
     # if it is the BOT's turn
     else:
-        poll_pause()
-        move = sg.get_Stocks_move(top_move=MOVE_LEVEL)
-        # sg.preview_moves(4)
-        if not move: 
-            # on_esc() # turned off for playing over and over
-            time.sleep(10) # turn off for NOT playing over and over
-            return
-        
-        # Select Piece
-        poll_pause()
-        sq1 = TILES[move[:2]]
-        pgui.click(sq1[0], sq1[1]) 
-        time.sleep(CLICKK_DELAY)
-        try:
-            sq2 = TILES[move[2:]]
-        except:
-            ## vv this handles promotion vv ##
-            sq2 = move[-1]
-            if sq2 in ['q', 'Q']:
-                pgui.click(sq1[0], sq1[1] - SIZE)
-                time.sleep(CLICKK_DELAY)
-                sq2 = (sq1[0], sq1[1] - SIZE)
-            if sq2 in ['n', 'N']:
-                pgui.click(sq1[0], sq1[1] - SIZE)
-                time.sleep(CLICKK_DELAY)
-                sq2 = (sq1[0], sq1[1])
-            if sq2 in ['r', 'R']:
-                pgui.click(sq1[0], sq1[1] - SIZE)
-                time.sleep(CLICKK_DELAY)
-                sq2 = (sq1[0], sq1[1] + SIZE)
-            if sq2 in ['b', 'B']:
-                pgui.click(sq1[0], sq1[1] - SIZE)
-                time.sleep(CLICKK_DELAY)
-                sq2 = (sq1[0], sq1[1] + (2*SIZE))
-            else: 
-                print('failed promotion')
-            ## ^^ this handles promotion ^^ ##
+        return True
 
-        # deselect the peice (or select promotion)
-        pgui.click(sq2[0], sq2[1])
-        if PLAY_SELF: BOT_COLOR = not BOT_COLOR
-        
+def bot_move():
+
+    poll_pause()
+    move = sg.get_Stocks_move(top_move=MOVE_LEVEL)
+    # sg.preview_moves(4)
+    if not move: 
+        # on_esc() # turned off for playing over and over
+        time.sleep(10) # turn off for NOT playing over and over
+        print('no move')
+        return
+    
+    # Select Piece
+    poll_pause()
+    sq1 = TILES[move[:2]]
+    pgui.click(sq1[0], sq1[1]) 
+    time.sleep(CLICKK_DELAY)
+    try:
+        sq2 = TILES[move[2:]]
+    except:
+        ## vv this handles promotion vv ##
+        sq2 = move[-1]
+        if sq2 in ['q', 'Q']:
+            pgui.click(sq1[0], sq1[1] - SIZE)
+            time.sleep(CLICKK_DELAY)
+            sq2 = (sq1[0], sq1[1] - SIZE)
+        if sq2 in ['n', 'N']:
+            pgui.click(sq1[0], sq1[1] - SIZE)
+            time.sleep(CLICKK_DELAY)
+            sq2 = (sq1[0], sq1[1])
+        if sq2 in ['r', 'R']:
+            pgui.click(sq1[0], sq1[1] - SIZE)
+            time.sleep(CLICKK_DELAY)
+            sq2 = (sq1[0], sq1[1] + SIZE)
+        if sq2 in ['b', 'B']:
+            pgui.click(sq1[0], sq1[1] - SIZE)
+            time.sleep(CLICKK_DELAY)
+            sq2 = (sq1[0], sq1[1] + (2*SIZE))
+        else: 
+            print('failed promotion')
+        ## ^^ this handles promotion ^^ ##
+
+    # deselect the peice (or select promotion)
+    pgui.click(sq2[0], sq2[1])
+    if PLAY_SELF: BOT_COLOR = not BOT_COLOR
+
 def check_for_end():
+
     if sg.board.is_checkmate():
         if sg.board.turn:
             print('CHECKMATE!! Black Wins')
@@ -172,24 +179,29 @@ ask_color()
 initialize_hotkeys()
 LAST_FEN = read_screen()
 sg.board.set_board_fen(LAST_FEN)
-sg.board.turn = False
-
-# Handle Color
-if BOT_COLOR == 'BLACK':
-    while LAST_FEN == 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR':
-        time.sleep(.5)
-        LAST_FEN = read_screen()
-        
-    sg.board.set_board_fen(LAST_FEN)
-    sg.board.turn = True
+print('game starting')
+print(sg.board)
+sg.board.turn = True
 
 # Wait for start
+print('press space to start')
 wait('space')
 winsound.Beep(700, 250)
 time.sleep(.05)
 winsound.Beep(700, 250)
 time.sleep(.05)
 winsound.Beep(700, 250)
+
+# Handle Color
+if BOT_COLOR == 'WHITE':
+    pass
+if BOT_COLOR == 'BLACK':
+    while LAST_FEN == 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR':
+        time.sleep(.5)
+        LAST_FEN = read_screen()
+        
+    sg.board.set_board_fen(LAST_FEN)
+    sg.board.turn = False
 
 #############################
 #         RUN GAME          #
@@ -201,7 +213,8 @@ while GAME_ACTIVE:
     poll_pause()
     start_time = time.time()
     count += 1
-    print(count)
+    print(f'count: {count}')
+    print(sg.board.fen())
 
     # Handle new game
     if poll_buttons(): 
@@ -211,17 +224,21 @@ while GAME_ACTIVE:
     # Handle game
     check_for_opponent_move()
     if check_for_end(): break
-    check_for_bot_move()
+    if check_for_bot_move(): bot_move()
 
     # ⏱ Wait only if we're goin too fast
     elapsed = time.time() - start_time
     if elapsed < TICK:
         print('rested')
         time.sleep(TICK - elapsed)
+    if FIRST_MOVE:
+        time.sleep(1) # necessary to not cause premove... not sure why
+        FIRST_MOVE = False
 
 #############################
 #         GAME OVER         #
 #############################
 
 print(sg.board)
+print('game ended')
 winsound.Beep(900, 1000)
